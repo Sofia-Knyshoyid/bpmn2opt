@@ -1,0 +1,23 @@
+{
+  "name": "bpmn-sor-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "bpmn-js": "^17.11.1",
+    "bpmn-js-properties-panel": "^5.23.0",
+    "@bpmn-io/properties-panel": "^3.23.0",
+    "diagram-js": "^14.7.1",
+    "min-dash": "^4.2.1",
+    "tiny-svg": "^3.1.2",
+    "htm": "^3.1.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}

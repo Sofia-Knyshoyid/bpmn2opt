@@ -1,0 +1,36 @@
+{
+  "name": "SOR",
+  "uri": "https://sor-project.org/schema",
+  "prefix": "sor",
+  "xml": {
+    "tagAlias": "lowerCase"
+  },
+  "types": [
+    {
+      "name": "SorTaskProperties",
+      "extends": ["bpmn:Task"],
+      "properties": [
+        {
+          "name": "duration",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "requiredResource",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "cost",
+          "isAttr": true,
+          "type": "Integer"
+        },
+        {
+          "name": "properties",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    }
+  ]
+}

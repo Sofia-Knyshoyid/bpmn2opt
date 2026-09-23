@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOR BPMN Editor</title>
+  <link rel="stylesheet" href="/src/app.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SOR Process Editor</h1>
+      <div class="buttons">
+        <button id="save-button">Save BPMN</button>
+        <button id="download-button">Download .bpmn</button>
+      </div>
+    </header>
+
+    <div id="requirements" class="requirements">
+      <div class="req-item" data-rule="start">
+        <span class="status">●</span>
+        <span>Exactly 1 Start Event</span>
+      </div>
+      <div class="req-item" data-rule="end">
+        <span class="status">●</span>
+        <span>Exactly 1 End Event</span>
+      </div>
+      <div class="req-item" data-rule="xor-conditions">
+        <span class="status">●</span>
+        <span>XOR: all outgoing flows except one have a condition</span>
+      </div>
+      <div class="req-item" data-rule="task-duration">
+        <span class="status">●</span>
+        <span>Every Task has Duration</span>
+      </div>
+      <div class="req-item" data-rule="task-resource">
+        <span class="status">●</span>
+        <span>Every Task has Resource</span>
+      </div>
+      <div class="req-item" data-rule="task-cost">
+        <span class="status">●</span>
+        <span>Every Task has Cost</span>
+      </div>
+    </div>
+
+    <div class="main">
+      <div id="canvas"></div>
+      <div id="properties"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
