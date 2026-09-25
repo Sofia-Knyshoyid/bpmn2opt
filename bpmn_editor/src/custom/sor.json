@@ -7,26 +7,26 @@
   },
   "types": [
     {
-      "name": "SorTaskProperties",
+      "name": "ExtendedTask",
       "extends": ["bpmn:Task"],
       "properties": [
         {
           "name": "duration",
-          "isAttr": true,
-          "type": "Integer"
-        },
-        {
-          "name": "requiredResource",
           "isAttr": true,
           "type": "String"
         },
         {
           "name": "cost",
           "isAttr": true,
-          "type": "Integer"
+          "type": "String"
         },
         {
-          "name": "properties",
+          "name": "additionalProperties",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "resourceCompetencies",
           "isAttr": true,
           "type": "String"
         }

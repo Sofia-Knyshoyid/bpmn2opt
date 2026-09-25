@@ -11,6 +11,7 @@
     <header>
       <h1>SOR Process Editor</h1>
       <div class="buttons">
+        <button id="resources-button">Update resources</button>
         <button id="save-button">Save BPMN</button>
         <button id="download-button">Download .bpmn</button>
       </div>
@@ -35,17 +36,47 @@
       </div>
       <div class="req-item" data-rule="task-resource">
         <span class="status">●</span>
-        <span>Every Task has Resource</span>
+        <span>Every Task has Resource Competencies</span>
       </div>
       <div class="req-item" data-rule="task-cost">
         <span class="status">●</span>
         <span>Every Task has Cost</span>
+      </div>
+      <div class="req-item" data-rule="resources-defined">
+        <span class="status">●</span>
+        <span>At least 1 resource is defined</span>
       </div>
     </div>
 
     <div class="main">
       <div id="canvas"></div>
       <div id="properties"></div>
+    </div>
+  </div>
+
+  <!-- окно для ресурсов -->
+  <div id="resources-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Resources</h2>
+      <p class="hint">
+        Add workers (instances). Each worker needs at least 1 competency,
+        costPerMinute, maxWorkingSessionDuration and breakDuration (&gt;= 0).
+      </p>
+
+      <div class="modal-actions">
+        <button id="add-worker-btn">+ Add worker</button>
+        <button id="load-resources-btn">Load JSON</button>
+        <button id="download-resources-btn">Download JSON</button>
+        <input type="file" id="resources-file-input" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <div id="workers-list"></div>
+
+      <div class="modal-footer">
+        <button id="save-resources-btn" class="primary">Save resources</button>
+        <button id="close-resources-btn">Cancel</button>
+      </div>
+      <div id="resources-error" class="error"></div>
     </div>
   </div>
 

@@ -3,19 +3,22 @@ import { TextFieldEntry } from '@bpmn-io/properties-panel';
 import { useService } from 'bpmn-js-properties-panel';
 
 export function PropertiesField(props) {
-  const { element, id } = props;
+  var element = props.element;
+  var id = props.id;
 
-  const modeling = useService('modeling');
-  const debounce = useService('debounceInput');
-  const translate = useService('translate');
+  var modeling = useService('modeling');
+  var debounce = useService('debounceInput');
+  var translate = useService('translate');
 
-  const getValue = () => element.businessObject.properties || '';
+  function getValue() {
+    return element.businessObject.additionalProperties || '';
+  }
 
-  const setValue = (value) => {
+  function setValue(value) {
     modeling.updateProperties(element, {
-      properties: value || undefined
+      additionalProperties: value || undefined
     });
-  };
+  }
 
   return html`
     <${TextFieldEntry}

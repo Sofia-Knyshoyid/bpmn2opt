@@ -1,5 +1,4 @@
 import { assign } from 'min-dash';
-
 /**
  * Only a subset of BPMN elements is supported in this custom palette provider:
  * - Start Event
@@ -9,6 +8,7 @@ import { assign } from 'min-dash';
  * - Exclusive Gateway (XOR)
  * - Parallel Gateway (AND)
  */
+
 export default function CustomPaletteProvider(
   palette,
   create,
@@ -19,13 +19,13 @@ export default function CustomPaletteProvider(
   globalConnect,
   translate
 ) {
-  this._create = create;
-  this._elementFactory = elementFactory;
-  this._spaceTool = spaceTool;
-  this._lassoTool = lassoTool;
-  this._handTool = handTool;
-  this._globalConnect = globalConnect;
-  this._translate = translate;
+  this.create = create;
+  this.elementFactory = elementFactory;
+  this.spaceTool = spaceTool;
+  this.lassoTool = lassoTool;
+  this.handTool = handTool;
+  this.globalConnect = globalConnect;
+  this.translate = translate;
 
   palette.registerProvider(this);
 }
@@ -42,17 +42,17 @@ CustomPaletteProvider.$inject = [
 ];
 
 CustomPaletteProvider.prototype.getPaletteEntries = function () {
-  const create = this._create;
-  const elementFactory = this._elementFactory;
-  const spaceTool = this._spaceTool;
-  const lassoTool = this._lassoTool;
-  const handTool = this._handTool;
-  const globalConnect = this._globalConnect;
-  const translate = this._translate;
+  var create = this.create;
+  var elementFactory = this.elementFactory;
+  var spaceTool = this.spaceTool;
+  var lassoTool = this.lassoTool;
+  var handTool = this.handTool;
+  var globalConnect = this.globalConnect;
+  var translate = this.translate;
 
-  function createAction(type, group, className, title, options = {}) {
-    function createListener(event) {
-      const shape = elementFactory.createShape(assign({ type: type }, options));
+  function createAction(type, group, className, title) {
+    function click(event) {
+      var shape = elementFactory.createShape({ type: type });
       create.start(event, shape);
     }
 
@@ -61,8 +61,8 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
       className: className,
       title: translate(title),
       action: {
-        dragstart: createListener,
-        click: createListener
+        dragstart: click,
+        click: click
       }
     };
   }
@@ -71,7 +71,7 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
     'hand-tool': {
       group: 'tools',
       className: 'bpmn-icon-hand-tool',
-      title: translate('Activate the hand tool'),
+      title: translate('Hand tool'),
       action: {
         click: function (event) {
           handTool.activateHand(event);
@@ -81,7 +81,7 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
     'lasso-tool': {
       group: 'tools',
       className: 'bpmn-icon-lasso-tool',
-      title: translate('Activate the lasso tool'),
+      title: translate('Lasso tool'),
       action: {
         click: function (event) {
           lassoTool.activateSelection(event);
@@ -91,7 +91,7 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
     'space-tool': {
       group: 'tools',
       className: 'bpmn-icon-space-tool',
-      title: translate('Activate the create/remove space tool'),
+      title: translate('Space tool'),
       action: {
         click: function (event) {
           spaceTool.activateSelection(event);
@@ -101,10 +101,10 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
     'global-connect-tool': {
       group: 'tools',
       className: 'bpmn-icon-connection-multi',
-      title: translate('Activate the global connect tool'),
+      title: translate('Connect'),
       action: {
         click: function (event) {
-          globalConnect.toggle(event);
+          globalConnect.start(event);
         }
       }
     },
@@ -117,41 +117,40 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
       'bpmn:StartEvent',
       'event',
       'bpmn-icon-start-event-none',
-      'Create StartEvent'
+      'Start Event'
     ),
     'create.intermediate-event': createAction(
       'bpmn:IntermediateThrowEvent',
       'event',
       'bpmn-icon-intermediate-event-none',
-      'Create IntermediateThrowEvent'
+      'Intermediate Event'
     ),
     'create.end-event': createAction(
       'bpmn:EndEvent',
       'event',
       'bpmn-icon-end-event-none',
-      'Create EndEvent'
+      'End Event'
     ),
-
     'create.task': createAction(
       'bpmn:Task',
       'activity',
       'bpmn-icon-task',
-      'Create Task'
+      'Task'
     ),
-
     'create.exclusive-gateway': createAction(
       'bpmn:ExclusiveGateway',
       'gateway',
       'bpmn-icon-gateway-xor',
-      'Create Exclusive Gateway (XOR)'
+      'XOR Gateway'
     ),
     'create.parallel-gateway': createAction(
       'bpmn:ParallelGateway',
       'gateway',
       'bpmn-icon-gateway-parallel',
-      'Create Parallel Gateway (AND)'
+      'AND Gateway'
     )
   };
 };
+
 
 
