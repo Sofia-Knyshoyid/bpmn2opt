@@ -31,6 +31,17 @@
           "type": "String"
         }
       ]
+    },
+    {
+      "name": "ExtendedSequenceFlow",
+      "extends": ["bpmn:SequenceFlow"],
+      "properties": [
+        {
+          "name": "sorConditions",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
     }
   ]
 }

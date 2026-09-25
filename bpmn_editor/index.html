@@ -26,9 +26,13 @@
         <span class="status">●</span>
         <span>Exactly 1 End Event</span>
       </div>
-      <div class="req-item" data-rule="xor-conditions">
+      <div class="req-item" data-rule="xor-opening">
         <span class="status">●</span>
-        <span>XOR: all outgoing flows except one have a condition</span>
+        <span>Opening XOR (2+ outs): exactly one flow without condition, others have condition</span>
+      </div>
+      <div class="req-item" data-rule="xor-closing">
+        <span class="status">●</span>
+        <span>Closing XOR (1 out): the only outgoing flow has no condition</span>
       </div>
       <div class="req-item" data-rule="task-duration">
         <span class="status">●</span>
@@ -54,7 +58,6 @@
     </div>
   </div>
 
-  <!-- окно для ресурсов -->
   <div id="resources-modal" class="modal hidden">
     <div class="modal-content">
       <h2>Resources</h2>

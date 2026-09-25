@@ -95,13 +95,6 @@ function getElements(type) {
   });
 }
 
-function hasCondition(flow) {
-  var bo = flow.businessObject;
-  if (!bo.conditionExpression) {
-    return false;
-  }
-  return !!bo.conditionExpression.body;
-}
 
 function hasResourceCompetencies(bo) {
   if (!bo.resourceCompetencies) {
@@ -121,6 +114,30 @@ function hasResourceCompetencies(bo) {
   return false;
 }
 
+
+// есть ли у стрелки хотя бы одно условие
+function flowHasCondition(flow) {
+  var bo = flow.businessObject;
+  if (!bo) return false;
+
+  // наше поле sorConditions (JSON)
+  if (bo.sorConditions) {
+    try {
+      var data = JSON.parse(bo.sorConditions);
+      if (data && data.items && data.items.length > 0) {
+        return true;
+      }
+    } catch (e) {}
+  }
+
+  // обычное BPMN conditionExpression
+  if (bo.conditionExpression && bo.conditionExpression.body) {
+    return true;
+  }
+
+  return false;
+}
+
 function checkModel() {
   var starts = getElements('bpmn:StartEvent');
   var startOk = starts.length === 1;
@@ -128,20 +145,44 @@ function checkModel() {
   var ends = getElements('bpmn:EndEvent');
   var endOk = ends.length === 1;
 
+  // XOR rules
   var xors = getElements('bpmn:ExclusiveGateway');
-  var xorOk = true;
+  var openingOk = true;
+  var closingOk = true;
+
   for (var i = 0; i < xors.length; i++) {
     var outgoing = xors[i].outgoing || [];
-    if (outgoing.length <= 1) continue;
 
-    var withCond = 0;
-    for (var j = 0; j < outgoing.length; j++) {
-      if (hasCondition(outgoing[j])) withCond++;
+    // closing XOR: ровно 1 исходящая стрелка -> без condition
+    if (outgoing.length === 1) {
+      if (flowHasCondition(outgoing[0])) {
+        closingOk = false;
+      }
     }
-    if (withCond !== outgoing.length - 1) {
-      xorOk = false;
+
+    // opening XOR: 2+ исходящих
+    // ровно одна без condition, остальные с condition
+    if (outgoing.length >= 2) {
+      var withCond = 0;
+      var withoutCond = 0;
+
+      for (var j = 0; j < outgoing.length; j++) {
+        if (flowHasCondition(outgoing[j])) {
+          withCond++;
+        } else {
+          withoutCond++;
+        }
+      }
+
+      if (withoutCond !== 1 || withCond !== outgoing.length - 1) {
+        openingOk = false;
+      }
     }
   }
+
+  // если XOR-ов с 2+ outs нет — opening считаем ok
+  // если XOR-ов с 1 out нет — closing считаем ok
+  // (уже true по умолчанию)
 
   var tasks = getElements('bpmn:Task');
   var durationOk = true;
@@ -159,7 +200,8 @@ function checkModel() {
 
   setStatus('start', startOk);
   setStatus('end', endOk);
-  setStatus('xor-conditions', xorOk);
+  setStatus('xor-opening', openingOk);
+  setStatus('xor-closing', closingOk);
   setStatus('task-duration', durationOk);
   setStatus('task-resource', resourceOk);
   setStatus('task-cost', costOk);
