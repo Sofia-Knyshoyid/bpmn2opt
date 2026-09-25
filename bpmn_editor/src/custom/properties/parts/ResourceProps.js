@@ -3,8 +3,6 @@ import { useService } from 'bpmn-js-properties-panel';
 
 export function ResourceField(props) {
   var element = props.element;
-  var id = props.id;
-
   var modeling = useService('modeling');
   var translate = useService('translate');
 
@@ -13,7 +11,6 @@ export function ResourceField(props) {
     competencies = window.getAllCompetencies();
   }
 
-  // resourceCompetencies хранится как строка: "doctor:1,nurse:2"
   function parseMap() {
     var map = {};
     var raw = element.businessObject.resourceCompetencies || '';
@@ -61,14 +58,14 @@ export function ResourceField(props) {
   }
 
   return html`
-    <div style="padding: 4px 0;">
+    <div style="padding: 4px 0 4px 12px;">
       <div style="font-size: 13px; margin-bottom: 8px; font-weight: 600;">
         ${translate('Resource Competencies')}
       </div>
       ${competencies.map(function (comp) {
         var val = map[comp] != null ? map[comp] : 0;
         return html`
-          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding-left: 8px;">
             <label style="min-width: 110px; font-size: 13px;">${comp}</label>
             <input
               type="number"

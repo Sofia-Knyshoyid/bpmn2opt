@@ -2,6 +2,7 @@ import { html } from 'htm/preact';
 import { useService } from 'bpmn-js-properties-panel';
 
 var REL_OPS = ['=', '!=', '<', '<=', '>', '>='];
+var NUMERIC_OPS = { '<': true, '<=': true, '>': true, '>=': true };
 
 function emptyRelational() {
   return { type: 'relational', param: '', op: '=', value: '' };
@@ -84,6 +85,15 @@ export function ConditionsField(props) {
 
   function updateItem(index, field, value) {
     data.items[index][field] = value;
+
+    // если сменили оператор на числовой — чистим нечисловое value
+    if (field === 'op' && NUMERIC_OPS[value]) {
+      var v = data.items[index].value;
+      if (v !== '' && isNaN(Number(v))) {
+        data.items[index].value = '';
+      }
+    }
+
     save(data);
   }
 
@@ -103,6 +113,14 @@ export function ConditionsField(props) {
 
   function updateInGroup(index, cIndex, field, value) {
     data.items[index].conditions[cIndex][field] = value;
+
+    if (field === 'op' && NUMERIC_OPS[value]) {
+      var v = data.items[index].conditions[cIndex].value;
+      if (v !== '' && isNaN(Number(v))) {
+        data.items[index].conditions[cIndex].value = '';
+      }
+    }
+
     save(data);
   }
 
@@ -114,11 +132,23 @@ export function ConditionsField(props) {
     save(data);
   }
 
+  function onValueInput(cond, onField, e) {
+    var value = e.target.value;
+    if (NUMERIC_OPS[cond.op]) {
+      // разрешаем только числа и точку/минус при вводе
+      if (value !== '' && value !== '-' && value !== '.' && value !== '-.' && isNaN(Number(value))) {
+        return;
+      }
+    }
+    onField('value', value);
+  }
+
   function renderAtomic(cond, onField, onRemove) {
     if (cond.type === 'set') {
       return html`
         <div class="cond-row">
           <input
+            class="cond-param"
             placeholder="parameter"
             value=${cond.param || ''}
             onInput=${function (e) { onField('param', e.target.value); }}
@@ -131,20 +161,22 @@ export function ConditionsField(props) {
             <option value="not in">not in</option>
           </select>
           <input
+            class="cond-values"
             placeholder="el1 el2 el3 ..."
             value=${cond.values || ''}
             onInput=${function (e) { onField('values', e.target.value); }}
-            style="flex: 1;"
           />
-          <button type="button" onClick=${onRemove}>x</button>
+          <button type="button" class="cond-x" onClick=${onRemove}>x</button>
         </div>
       `;
     }
 
-    // relational
+    var isNumeric = !!NUMERIC_OPS[cond.op];
+
     return html`
       <div class="cond-row">
         <input
+          class="cond-param"
           placeholder="parameter"
           value=${cond.param || ''}
           onInput=${function (e) { onField('param', e.target.value); }}
@@ -158,11 +190,14 @@ export function ConditionsField(props) {
           })}
         </select>
         <input
-          placeholder="value"
+          class="cond-value"
+          placeholder=${isNumeric ? 'number' : 'value'}
+          type=${isNumeric ? 'number' : 'text'}
+          step="any"
           value=${cond.value || ''}
-          onInput=${function (e) { onField('value', e.target.value); }}
+          onInput=${function (e) { onValueInput(cond, onField, e); }}
         />
-        <button type="button" onClick=${onRemove}>x</button>
+        <button type="button" class="cond-x" onClick=${onRemove}>x</button>
       </div>
     `;
   }
@@ -170,7 +205,7 @@ export function ConditionsField(props) {
   return html`
     <div class="conditions-editor">
       <div class="cond-main">
-        <label>${translate('Main relation')}</label>
+        <span class="cond-label">${translate('Main relation')}</span>
         <select
           value=${data.mainOp}
           onChange=${function (e) { updateMainOp(e.target.value); }}
@@ -185,7 +220,7 @@ export function ConditionsField(props) {
           return html`
             <div class="cond-group" key=${'g-' + index}>
               <div class="cond-group-head">
-                <label>Group</label>
+                <span class="cond-group-title">Group #${index + 1}</span>
                 <select
                   value=${item.op || 'AND'}
                   onChange=${function (e) { updateGroupOp(index, e.target.value); }}
@@ -193,32 +228,40 @@ export function ConditionsField(props) {
                   <option value="AND">AND</option>
                   <option value="OR">OR</option>
                 </select>
-                <button type="button" onClick=${function () { removeItem(index); }}>Remove group</button>
+                <button type="button" class="cond-remove-group" onClick=${function () { removeItem(index); }}>
+                  Remove group
+                </button>
               </div>
 
-              ${(item.conditions || []).map(function (c, cIndex) {
-                return renderAtomic(
-                  c,
-                  function (field, value) { updateInGroup(index, cIndex, field, value); },
-                  function () { removeInGroup(index, cIndex); }
-                );
-              })}
+              <div class="cond-group-body">
+                ${(item.conditions || []).map(function (c, cIndex) {
+                  return html`
+                    <div class="cond-group-item" key=${'gc-' + cIndex}>
+                      ${renderAtomic(
+                        c,
+                        function (field, value) { updateInGroup(index, cIndex, field, value); },
+                        function () { removeInGroup(index, cIndex); }
+                      )}
+                    </div>
+                  `;
+                })}
+              </div>
 
-              <div class="cond-actions">
+              <div class="cond-actions inner">
                 <button type="button" onClick=${function () { addInGroup(index, 'rel'); }}>
-                  + condition (relational)
+                  + relational
                 </button>
                 <button type="button" onClick=${function () { addInGroup(index, 'set'); }}>
-                  + condition (set)
+                  + set
                 </button>
               </div>
             </div>
           `;
         }
 
-        // top-level atomic
         return html`
           <div class="cond-item" key=${'i-' + index}>
+            <div class="cond-item-badge">Condition #${index + 1}</div>
             ${renderAtomic(
               item,
               function (field, value) { updateItem(index, field, value); },
@@ -235,8 +278,8 @@ export function ConditionsField(props) {
       </div>
 
       <p class="cond-hint">
-        For opening XOR: all outgoing flows except one must have at least one condition.
-        The remaining one is the default (no condition).
+        Opening XOR: all outgoing flows except one need a condition.
+        The one without condition is the default branch.
       </p>
     </div>
   `;

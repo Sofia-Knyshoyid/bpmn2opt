@@ -145,22 +145,24 @@ function checkModel() {
   var ends = getElements('bpmn:EndEvent');
   var endOk = ends.length === 1;
 
-  // XOR rules
   var xors = getElements('bpmn:ExclusiveGateway');
   var openingOk = true;
   var closingOk = true;
+  var incomingOk = true;
 
   for (var i = 0; i < xors.length; i++) {
-    var outgoing = xors[i].outgoing || [];
+    var xor = xors[i];
+    var outgoing = xor.outgoing || [];
+    var incoming = xor.incoming || [];
 
-    // closing XOR: ровно 1 исходящая стрелка -> без condition
+    // closing XOR: 1 out -> без condition
     if (outgoing.length === 1) {
       if (flowHasCondition(outgoing[0])) {
         closingOk = false;
       }
     }
 
-    // opening XOR: 2+ исходящих
+    // opening XOR: 2+ outs
     // ровно одна без condition, остальные с condition
     if (outgoing.length >= 2) {
       var withCond = 0;
@@ -178,19 +180,32 @@ function checkModel() {
         openingOk = false;
       }
     }
-  }
 
-  // если XOR-ов с 2+ outs нет — opening считаем ok
-  // если XOR-ов с 1 out нет — closing считаем ok
-  // (уже true по умолчанию)
+    // входящие в XOR:
+    // если source имеет ровно 1 исходящую стрелку,
+    // то эта входящая стрелка не должна иметь condition
+    for (var k = 0; k < incoming.length; k++) {
+      var flow = incoming[k];
+      var source = flow.source;
+
+      if (!source) continue;
+
+      var sourceOut = source.outgoing || [];
+      if (sourceOut.length === 1) {
+        if (flowHasCondition(flow)) {
+          incomingOk = false;
+        }
+      }
+    }
+  }
 
   var tasks = getElements('bpmn:Task');
   var durationOk = true;
   var resourceOk = true;
   var costOk = true;
 
-  for (var k = 0; k < tasks.length; k++) {
-    var bo = tasks[k].businessObject;
+  for (var t = 0; t < tasks.length; t++) {
+    var bo = tasks[t].businessObject;
     if (bo.duration == null || bo.duration === '') durationOk = false;
     if (!hasResourceCompetencies(bo)) resourceOk = false;
     if (bo.cost == null || bo.cost === '') costOk = false;
@@ -202,6 +217,7 @@ function checkModel() {
   setStatus('end', endOk);
   setStatus('xor-opening', openingOk);
   setStatus('xor-closing', closingOk);
+  setStatus('xor-incoming', incomingOk);
   setStatus('task-duration', durationOk);
   setStatus('task-resource', resourceOk);
   setStatus('task-cost', costOk);
