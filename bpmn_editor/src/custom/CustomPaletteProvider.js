@@ -1,12 +1,14 @@
 import { assign } from 'min-dash';
+
 /**
  * Only a subset of BPMN elements is supported in this custom palette provider:
  * - Start Event
  * - End Event
- * - Intermediate Event
+ * - Intermediate Timer Event
  * - Task
  * - Exclusive Gateway (XOR)
  * - Parallel Gateway (AND)
+ * - Data Object
  */
 
 export default function CustomPaletteProvider(
@@ -50,9 +52,11 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
   var globalConnect = this.globalConnect;
   var translate = this.translate;
 
-  function createAction(type, group, className, title) {
+  function createAction(type, group, className, title, options) {
     function click(event) {
-      var shape = elementFactory.createShape({ type: type });
+      var shape = elementFactory.createShape(
+        assign({ type: type }, options || {})
+      );
       create.start(event, shape);
     }
 
@@ -65,6 +69,14 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
         click: click
       }
     };
+  }
+
+  function createTimerIntermediate(event) {
+    var shape = elementFactory.createShape({
+      type: 'bpmn:IntermediateCatchEvent',
+      eventDefinitionType: 'bpmn:TimerEventDefinition'
+    });
+    create.start(event, shape);
   }
 
   return {
@@ -119,12 +131,15 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
       'bpmn-icon-start-event-none',
       'Start Event'
     ),
-    'create.intermediate-event': createAction(
-      'bpmn:IntermediateThrowEvent',
-      'event',
-      'bpmn-icon-intermediate-event-none',
-      'Intermediate Event'
-    ),
+    'create.intermediate-timer-event': {
+      group: 'event',
+      className: 'bpmn-icon-intermediate-event-catch-timer',
+      title: translate('Intermediate Timer Event (Delays the process for a specified time)'),
+      action: {
+        dragstart: createTimerIntermediate,
+        click: createTimerIntermediate
+      }
+    },
     'create.end-event': createAction(
       'bpmn:EndEvent',
       'event',
@@ -148,9 +163,12 @@ CustomPaletteProvider.prototype.getPaletteEntries = function () {
       'gateway',
       'bpmn-icon-gateway-parallel',
       'AND Gateway'
+    ),
+    'create.data-object': createAction(
+      'bpmn:DataObjectReference',
+      'data-object',
+      'bpmn-icon-data-object',
+      'Data Object'
     )
   };
 };
-
-
-

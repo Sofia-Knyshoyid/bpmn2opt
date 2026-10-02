@@ -21,11 +21,6 @@
           "type": "String"
         },
         {
-          "name": "additionalProperties",
-          "isAttr": true,
-          "type": "String"
-        },
-        {
           "name": "resourceCompetencies",
           "isAttr": true,
           "type": "String"
@@ -38,6 +33,38 @@
       "properties": [
         {
           "name": "sorConditions",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "ExtendedIntermediateCatchEvent",
+      "extends": ["bpmn:IntermediateCatchEvent"],
+      "properties": [
+        {
+          "name": "timerValue",
+          "isAttr": true,
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "ExtendedDataObjectReference",
+      "extends": ["bpmn:DataObjectReference"],
+      "properties": [
+        {
+          "name": "setsParameter",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "parameterName",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "parameterValue",
           "isAttr": true,
           "type": "String"
         }

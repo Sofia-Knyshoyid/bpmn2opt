@@ -86,7 +86,6 @@ export function ConditionsField(props) {
   function updateItem(index, field, value) {
     data.items[index][field] = value;
 
-    // если сменили оператор на числовой — чистим нечисловое value
     if (field === 'op' && NUMERIC_OPS[value]) {
       var v = data.items[index].value;
       if (v !== '' && isNaN(Number(v))) {
@@ -135,7 +134,6 @@ export function ConditionsField(props) {
   function onValueInput(cond, onField, e) {
     var value = e.target.value;
     if (NUMERIC_OPS[cond.op]) {
-      // разрешаем только числа и точку/минус при вводе
       if (value !== '' && value !== '-' && value !== '.' && value !== '-.' && isNaN(Number(value))) {
         return;
       }

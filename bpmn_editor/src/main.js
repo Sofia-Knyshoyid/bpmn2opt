@@ -6,6 +6,7 @@ import {
 
 import CustomPaletteProvider from './custom/CustomPaletteProvider';
 import SorPropertiesProvider from './custom/properties/SorPropertiesProvider';
+import CustomContextPadProvider from './custom/CustomContextPadProvider';
 import sorModdle from './custom/sor.json';
 
 import 'bpmn-js/dist/assets/diagram-js.css';
@@ -14,8 +15,8 @@ import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
 import '@bpmn-io/properties-panel/assets/properties-panel.css';
 import './app.css';
 
-// список ресурсов (instances)
-// храним в памяти и в localStorage
+// list of resources (instances)
+// stored in memory and in localStorage
 var resourcesData = {
   resources: []
 };
@@ -29,7 +30,7 @@ try {
   console.error(e);
 }
 
-// чтобы properties panel мог читать ресурсы
+// so that the properties panel can read the resources
 window.getResourcesData = function () {
   return resourcesData;
 };
@@ -76,8 +77,10 @@ var modeler = new BpmnModeler({
     BpmnPropertiesPanelModule,
     BpmnPropertiesProviderModule,
     {
-      __init__: ['paletteProvider', 'sorPropertiesProvider'],
+      // palette replaced, context pad is extended
+      __init__: ['paletteProvider', 'customContextPad', 'sorPropertiesProvider'],
       paletteProvider: ['type', CustomPaletteProvider],
+      customContextPad: ['type', CustomContextPadProvider],
       sorPropertiesProvider: ['type', SorPropertiesProvider]
     }
   ],
@@ -86,7 +89,43 @@ var modeler = new BpmnModeler({
   }
 });
 
-// ===== проверка требований =====
+
+
+// Defaults for newly created Tasks: duration=1, cost=1
+modeler.on('commandStack.shape.create.executed', function (e) {
+  try {
+    var context = e.context;
+    var shape = context.shape;
+    if (!shape) return;
+
+    if (shape.type === 'bpmn:Task') {
+      var bo = shape.businessObject;
+      var updates = {};
+      if (bo.duration == null || bo.duration === '') {
+        updates.duration = '1';
+      }
+      if (bo.cost == null || bo.cost === '') {
+        updates.cost = '1';
+      }
+      if (Object.keys(updates).length) {
+        modeler.get('modeling').updateProperties(shape, updates);
+      }
+    }
+
+    if (shape.type === 'bpmn:IntermediateCatchEvent') {
+      var bo2 = shape.businessObject;
+      if (bo2.timerValue == null || bo2.timerValue === '') {
+        modeler.get('modeling').updateProperties(shape, { timerValue: '0' });
+      }
+    }
+  } catch (err) {
+    console.warn(err);
+  }
+});
+
+
+
+// checking requirements: start/end events, XORs, task properties, resources defined
 
 function getElements(type) {
   var registry = modeler.get('elementRegistry');
@@ -100,7 +139,7 @@ function hasResourceCompetencies(bo) {
   if (!bo.resourceCompetencies) {
     return false;
   }
-  // формат: doctor:1,nurse:0
+  // format: doctor:1,nurse:0
   var parts = String(bo.resourceCompetencies).split(',');
   for (var i = 0; i < parts.length; i++) {
     var p = parts[i].trim();
@@ -115,12 +154,12 @@ function hasResourceCompetencies(bo) {
 }
 
 
-// есть ли у стрелки хотя бы одно условие
+// does the flow have at least one condition
 function flowHasCondition(flow) {
   var bo = flow.businessObject;
   if (!bo) return false;
 
-  // наше поле sorConditions (JSON)
+  // our field sorConditions (JSON)
   if (bo.sorConditions) {
     try {
       var data = JSON.parse(bo.sorConditions);
@@ -130,7 +169,7 @@ function flowHasCondition(flow) {
     } catch (e) {}
   }
 
-  // обычное BPMN conditionExpression
+  // regular BPMN conditionExpression
   if (bo.conditionExpression && bo.conditionExpression.body) {
     return true;
   }
@@ -155,7 +194,7 @@ function checkModel() {
     var outgoing = xor.outgoing || [];
     var incoming = xor.incoming || [];
 
-    // closing XOR: 1 out -> без condition
+    // closing XOR: 1 out -> without condition
     if (outgoing.length === 1) {
       if (flowHasCondition(outgoing[0])) {
         closingOk = false;
@@ -163,7 +202,7 @@ function checkModel() {
     }
 
     // opening XOR: 2+ outs
-    // ровно одна без condition, остальные с condition
+    // exactly one without condition, others with condition
     if (outgoing.length >= 2) {
       var withCond = 0;
       var withoutCond = 0;
@@ -181,9 +220,10 @@ function checkModel() {
       }
     }
 
-    // входящие в XOR:
-    // если source имеет ровно 1 исходящую стрелку,
-    // то эта входящая стрелка не должна иметь condition
+
+    // incoming flows to XOR:
+    // if the source has exactly 1 outgoing flow,
+    // then this incoming flow must not have a condition
     for (var k = 0; k < incoming.length; k++) {
       var flow = incoming[k];
       var source = flow.source;
@@ -247,8 +287,8 @@ async function start() {
 
 start();
 
-// ===== кнопки BPMN =====
 
+// BPMN buttons: Save (console), Download (file)
 document.getElementById('save-button').addEventListener('click', async function () {
   try {
     var result = await modeler.saveXML({ format: true });
@@ -274,14 +314,15 @@ document.getElementById('download-button').addEventListener('click', async funct
   }
 });
 
-// ===== Resources UI =====
+// Resources UI
 
 var modal = document.getElementById('resources-modal');
 var workersList = document.getElementById('workers-list');
 var errorBox = document.getElementById('resources-error');
 var fileInput = document.getElementById('resources-file-input');
 
-// временный список в модалке (пока не нажали Save)
+
+// temporary list in the modal (until Save is clicked)
 var draftWorkers = [];
 
 function openModal() {
@@ -495,8 +536,9 @@ document.getElementById('save-resources-btn').addEventListener('click', function
   closeModal();
   checkModel();
 
-  // чтобы properties panel обновился, если открыт Task
-  // простой способ — небольшой refresh selection
+
+  // to refresh properties panel if a Task is selected
+  // simple way: small refresh of selection
   try {
     var selection = modeler.get('selection');
     var selected = selection.get();
