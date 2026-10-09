@@ -49,12 +49,18 @@
         }
       ]
     },
+
     {
       "name": "ExtendedDataObjectReference",
       "extends": ["bpmn:DataObjectReference"],
       "properties": [
         {
           "name": "setsParameter",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "knownMode",
           "isAttr": true,
           "type": "String"
         },
@@ -67,8 +73,14 @@
           "name": "parameterValue",
           "isAttr": true,
           "type": "String"
+        },
+        {
+          "name": "parameterRange",
+          "isAttr": true,
+          "type": "String"
         }
       ]
     }
+
   ]
 }

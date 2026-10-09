@@ -89,6 +89,24 @@ var modeler = new BpmnModeler({
   }
 });
 
+// Element types allowed in this editor
+// needed for bpmn file upload validation
+var ALLOWED_ELEMENT_TYPES = {
+  'bpmn:Process': true,
+  'bpmn:StartEvent': true,
+  'bpmn:EndEvent': true,
+  'bpmn:Task': true,
+  'bpmn:ExclusiveGateway': true,
+  'bpmn:ParallelGateway': true,
+  'bpmn:IntermediateCatchEvent': true,
+  'bpmn:DataObjectReference': true,
+  'bpmn:DataObject': true,
+  'bpmn:SequenceFlow': true,
+  'bpmn:DataInputAssociation': true,
+  'bpmn:DataOutputAssociation': true,
+  'label': true
+};
+
 
 
 // Defaults for newly created Tasks: duration=1, cost=1
@@ -275,6 +293,50 @@ function setStatus(rule, ok) {
 modeler.on('commandStack.changed', checkModel);
 modeler.on('import.done', checkModel);
 
+
+/**
+ * Returns null if the diagram is OK for this editor,
+ * or an error message string if not
+ */
+function validateImportedDiagram() {
+  var registry = modeler.get('elementRegistry');
+  var elements = registry.getAll();
+
+  for (var i = 0; i < elements.length; i++) {
+    var el = elements[i];
+    var type = el.type;
+
+    // Skip root/canvas helpers that are not real BPMN shapes
+    if (!type || type === 'bpmn:Definitions') {
+      continue;
+    }
+
+    // Labels and connections are fine if type is allowed
+    if (!ALLOWED_ELEMENT_TYPES[type]) {
+      return 'BPMN structure is incompatible (unsupported element: ' + type + ').';
+    }
+
+    // Intermediate catch events must be timer only
+    if (type === 'bpmn:IntermediateCatchEvent') {
+      var bo = el.businessObject;
+      var defs = (bo && bo.eventDefinitions) || [];
+      var isTimer = false;
+      for (var j = 0; j < defs.length; j++) {
+        if (defs[j].$type === 'bpmn:TimerEventDefinition') {
+          isTimer = true;
+          break;
+        }
+      }
+      // Allow empty defs if sor:timerValue is set
+      if (!isTimer && !(bo && bo.timerValue != null && bo.timerValue !== '')) {
+        return 'BPMN structure is incompatible (only Intermediate Timer Events are supported).';
+      }
+    }
+  }
+
+  return null;
+}
+
 async function start() {
   try {
     await modeler.importXML(emptyXML);
@@ -314,6 +376,54 @@ document.getElementById('download-button').addEventListener('click', async funct
   }
 });
 
+
+// Upload BPMN
+var bpmnFileInput = document.getElementById('bpmn-file-input');
+
+document.getElementById('upload-button').addEventListener('click', function () {
+  bpmnFileInput.click();
+});
+
+bpmnFileInput.addEventListener('change', function () {
+  var file = bpmnFileInput.files && bpmnFileInput.files[0];
+  if (!file) return;
+
+  var reader = new FileReader();
+  reader.onload = async function () {
+    var xml = reader.result;
+    try {
+      await modeler.importXML(xml);
+      modeler.get('canvas').zoom('fit-viewport');
+
+      var err = validateImportedDiagram();
+      if (err) {
+        alert(err);
+        // Reload empty diagram so user is not stuck with invalid model
+        await modeler.importXML(emptyXML);
+        modeler.get('canvas').zoom('fit-viewport');
+        checkModel();
+        bpmnFileInput.value = '';
+        return;
+      }
+
+      checkModel();
+    } catch (e) {
+      console.error(e);
+      alert('BPMN structure is incompatible (could not parse file).');
+      try {
+        await modeler.importXML(emptyXML);
+        modeler.get('canvas').zoom('fit-viewport');
+        checkModel();
+      } catch (e2) {
+        console.error(e2);
+      }
+    }
+    bpmnFileInput.value = '';
+  };
+  reader.readAsText(file);
+});
+
+
 // Resources UI
 
 var modal = document.getElementById('resources-modal');
@@ -345,6 +455,7 @@ function emptyWorker() {
     name: '',
     competencies: [''],
     costPerMinute: '',
+    costUnconditional: '',
     maxWorkingSessionDuration: '',
     breakDuration: ''
   };
@@ -366,7 +477,10 @@ function renderWorkers() {
       html += '<input data-field="name" data-i="' + index + '" value="' + escapeAttr(w.name) + '" /></div>';
 
       html += '<div class="worker-row"><label>costPerMinute</label>';
-      html += '<input type="number" min="0" step="0.1" data-field="costPerMinute" data-i="' + index + '" value="' + escapeAttr(w.costPerMinute) + '" /></div>';
+      html += '<input type="number" min="0" step="1" data-field="costPerMinute" data-i="' + index + '" value="' + escapeAttr(w.costPerMinute) + '" /></div>';
+
+      html += '<div class="worker-row"><label>costUnconditional</label>';
+      html += '<input type="number" min="0" step="1" data-field="costUnconditional" data-i="' + index + '" value="' + escapeAttr(w.costUnconditional) + '" /></div>';
 
       html += '<div class="worker-row"><label>maxWorkingSessionDuration</label>';
       html += '<input type="number" min="0" step="1" data-field="maxWorkingSessionDuration" data-i="' + index + '" value="' + escapeAttr(w.maxWorkingSessionDuration) + '" /></div>';
@@ -463,19 +577,26 @@ function validateWorkers(list) {
     }
 
     var cost = Number(w.costPerMinute);
-    if (w.costPerMinute === '' || isNaN(cost) || cost < 0) {
-      return label + ': costPerMinute must be a number >= 0.';
+    if (w.costPerMinute === '' || isNaN(cost) || !Number.isInteger(cost) || cost < 0) {
+      return label + ': costPerMinute must be an integer >= 0.';
+    }
+
+    var costU = Number(w.costUnconditional);
+    if (w.costUnconditional === '' || isNaN(costU) || !Number.isInteger(costU) || costU < 0) {
+      return label + ': costUnconditional must be an integer >= 0.';
     }
 
     var maxS = Number(w.maxWorkingSessionDuration);
-    if (w.maxWorkingSessionDuration === '' || isNaN(maxS) || maxS < 0) {
-      return label + ': maxWorkingSessionDuration must be a number >= 0.';
+    if (w.maxWorkingSessionDuration === '' || isNaN(maxS) || !Number.isInteger(maxS) || maxS < 0) {
+      return label + ': maxWorkingSessionDuration must be an integer >= 0.';
     }
 
     var br = Number(w.breakDuration);
-    if (w.breakDuration === '' || isNaN(br) || br < 0) {
-      return label + ': breakDuration must be a number >= 0.';
+    if (w.breakDuration === '' || isNaN(br) || !Number.isInteger(br) || br < 0) {
+      return label + ': breakDuration must be an integer >= 0.';
     }
+
+
   }
 
   return null;
@@ -496,9 +617,12 @@ function normalizeWorkers(list) {
       name: String(w.name).trim(),
       competencies: comps,
       costPerMinute: Number(w.costPerMinute),
+      costUnconditional: Number(w.costUnconditional),
       maxWorkingSessionDuration: Number(w.maxWorkingSessionDuration),
       breakDuration: Number(w.breakDuration)
     });
+
+
   }
   return out;
 }
@@ -582,16 +706,19 @@ fileInput.addEventListener('change', function () {
         errorBox.textContent = 'Invalid JSON: ' + err;
         return;
       }
+
       draftWorkers = data.resources.map(function (w, idx) {
         return {
           id: w.id || ('worker_' + idx),
           name: w.name || '',
           competencies: (w.competencies && w.competencies.length) ? w.competencies.slice() : [''],
           costPerMinute: w.costPerMinute,
+          costUnconditional: w.costUnconditional != null ? w.costUnconditional : '',
           maxWorkingSessionDuration: w.maxWorkingSessionDuration,
           breakDuration: w.breakDuration
         };
       });
+
       errorBox.textContent = '';
       renderWorkers();
     } catch (e) {
