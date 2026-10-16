@@ -1,0 +1,64 @@
+{
+  "resources": [
+    {
+      "id": "worker_1790344152945_150",
+      "name": "Doctor_1",
+      "competencies": [
+        "doctor",
+        "specialist"
+      ],
+      "costPerMinute": 41,
+      "costUnconditional": 10,
+      "maxWorkingSessionDuration": 180,
+      "breakDuration": 15
+    },
+    {
+      "id": "worker_1790344282622_164",
+      "name": "Doctor_2",
+      "competencies": [
+        "senior_doctor",
+        "doctor"
+      ],
+      "costPerMinute": 55,
+      "costUnconditional": 10,
+      "maxWorkingSessionDuration": 180,
+      "breakDuration": 15
+    },
+    {
+      "id": "worker_1790344366913_253",
+      "name": "Nurse_1",
+      "competencies": [
+        "nurse"
+      ],
+      "costPerMinute": 35,
+      "costUnconditional": 10,
+      "maxWorkingSessionDuration": 180,
+      "breakDuration": 10
+    },
+    {
+      "id": "worker_1790344405581_965",
+      "name": "Nurse_2",
+      "competencies": [
+        "nurse",
+        "senior_nurse",
+        "administrator"
+      ],
+      "costPerMinute": 38,
+      "costUnconditional": 10,
+      "maxWorkingSessionDuration": 180,
+      "breakDuration": 12
+    },
+    {
+      "id": "worker_1790345260780_334",
+      "name": "Nurse_3",
+      "competencies": [
+        "nurse",
+        "student"
+      ],
+      "costPerMinute": 1,
+      "costUnconditional": 10,
+      "maxWorkingSessionDuration": 1,
+      "breakDuration": 1
+    }
+  ]
+}
