@@ -1,0 +1,680 @@
+{
+  "process_id": "Process_1",
+  "source": "src",
+  "sink": "snk",
+  "places": [
+    {
+      "id": "src",
+      "origin": "source place (start event StartEvent_1)"
+    },
+    {
+      "id": "p_1",
+      "origin": "flow Flow_0s72nrd (Activity_0knh9oe -> Activity_0hy5iy2)"
+    },
+    {
+      "id": "p_2",
+      "origin": "flow Flow_07vallq (Activity_0hy5iy2 -> Gateway_12s8w6w)"
+    },
+    {
+      "id": "p_3",
+      "origin": "flow Flow_1ybrmov (Gateway_12s8w6w -> Gateway_18x0sfk)"
+    },
+    {
+      "id": "p_4",
+      "origin": "flow Flow_04kxacq (Gateway_18x0sfk -> Activity_1ve3t5v)"
+    },
+    {
+      "id": "p_5",
+      "origin": "flow Flow_14yqflw (Gateway_18x0sfk -> Gateway_001or7j)"
+    },
+    {
+      "id": "p_6",
+      "origin": "input of Activity_1ve3t5v (implicit XOR merge)"
+    },
+    {
+      "id": "p_7",
+      "origin": "flow Flow_1sycxps (Gateway_001or7j -> Activity_1shu6i7)"
+    },
+    {
+      "id": "p_8",
+      "origin": "flow Flow_0oa86in (Gateway_001or7j -> Activity_0z5ahqa)"
+    },
+    {
+      "id": "p_9",
+      "origin": "flow Flow_19xlfkb (Activity_1ve3t5v -> Event_0ccz54h)"
+    },
+    {
+      "id": "p_10",
+      "origin": "flow Flow_0616985 (Activity_1ve3t5v -> Gateway_0lykp0e)"
+    },
+    {
+      "id": "p_11",
+      "origin": "flow Flow_0sn6i6m (Activity_1shu6i7 -> Gateway_03dikvk)"
+    },
+    {
+      "id": "p_12",
+      "origin": "flow Flow_0ie40xn (Activity_0z5ahqa -> Gateway_03dikvk)"
+    },
+    {
+      "id": "p_13",
+      "origin": "flow Flow_1bw9a3e (Event_0ccz54h -> Activity_1ve3t5v)"
+    },
+    {
+      "id": "p_14",
+      "origin": "flow Flow_18t53tg (Gateway_0lykp0e -> Activity_0bzor5v)"
+    },
+    {
+      "id": "p_15",
+      "origin": "flow Flow_01uur06 (Gateway_03dikvk -> Activity_1xm757k)"
+    },
+    {
+      "id": "p_16",
+      "origin": "flow Flow_0x9hwo3 (Activity_1xm757k -> Gateway_1pdw2re)"
+    },
+    {
+      "id": "p_17",
+      "origin": "flow Flow_14bhn3i (Gateway_1pdw2re -> Gateway_001or7j)"
+    },
+    {
+      "id": "p_18",
+      "origin": "flow Flow_1ylfjca (Gateway_1pdw2re -> Gateway_0lykp0e)"
+    },
+    {
+      "id": "snk",
+      "origin": "sink place (end event(s))"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t_triage",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "src"
+      ],
+      "outflows": [
+        "p_1"
+      ],
+      "bpmn_ref": "Activity_0knh9oe",
+      "flow_ref": null,
+      "name": "Triage",
+      "duration": 1,
+      "cost": null,
+      "resource_competencies": {
+        "nurse": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_register",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "p_1"
+      ],
+      "outflows": [
+        "p_2"
+      ],
+      "bpmn_ref": "Activity_0hy5iy2",
+      "flow_ref": null,
+      "name": "Register",
+      "duration": 2,
+      "cost": null,
+      "resource_competencies": {
+        "administrator": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_1",
+      "kind": "silent",
+      "role": "xor_split",
+      "inflows": [
+        "p_2"
+      ],
+      "outflows": [
+        "snk"
+      ],
+      "bpmn_ref": "Gateway_12s8w6w",
+      "flow_ref": "Flow_0rft04p",
+      "name": "color=WHITE",
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": "(color = WHITE AND color in {WHITE}) OR color = WHITE OR (color = WHITE OR color in {WHITE})",
+      "guard_raw": {
+        "main_op": "OR",
+        "items": [
+          {
+            "op": "AND",
+            "conditions": [
+              {
+                "param": "color",
+                "op": "=",
+                "value": "WHITE"
+              },
+              {
+                "param": "color",
+                "mode": "in",
+                "values": "WHITE"
+              }
+            ]
+          },
+          {
+            "param": "color",
+            "op": "=",
+            "value": "WHITE"
+          },
+          {
+            "op": "OR",
+            "conditions": [
+              {
+                "param": "color",
+                "op": "=",
+                "value": "WHITE"
+              },
+              {
+                "param": "color",
+                "mode": "in",
+                "values": "WHITE"
+              }
+            ]
+          }
+        ]
+      },
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_2",
+      "kind": "silent",
+      "role": "xor_split",
+      "inflows": [
+        "p_2"
+      ],
+      "outflows": [
+        "p_3"
+      ],
+      "bpmn_ref": "Gateway_12s8w6w",
+      "flow_ref": "Flow_1ybrmov",
+      "name": "color!=WHITE",
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": "color != WHITE",
+      "guard_raw": {
+        "main_op": "OR",
+        "items": [
+          {
+            "param": "color",
+            "op": "!=",
+            "value": "WHITE"
+          }
+        ]
+      },
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_3",
+      "kind": "silent",
+      "role": "and",
+      "inflows": [
+        "p_3"
+      ],
+      "outflows": [
+        "p_4",
+        "p_5"
+      ],
+      "bpmn_ref": "Gateway_18x0sfk",
+      "flow_ref": null,
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_4",
+      "kind": "silent",
+      "role": "implicit_merge",
+      "inflows": [
+        "p_4"
+      ],
+      "outflows": [
+        "p_6"
+      ],
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": "Flow_04kxacq",
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_5",
+      "kind": "silent",
+      "role": "and",
+      "inflows": [
+        "p_5",
+        "p_17"
+      ],
+      "outflows": [
+        "p_7",
+        "p_8"
+      ],
+      "bpmn_ref": "Gateway_001or7j",
+      "flow_ref": null,
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_check",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "p_6"
+      ],
+      "outflows": [
+        "p_9",
+        "p_10"
+      ],
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": null,
+      "name": "Check",
+      "duration": 2,
+      "cost": null,
+      "resource_competencies": {
+        "nurse": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_visit",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "p_7"
+      ],
+      "outflows": [
+        "p_11"
+      ],
+      "bpmn_ref": "Activity_1shu6i7",
+      "flow_ref": null,
+      "name": "Visit",
+      "duration": 1,
+      "cost": null,
+      "resource_competencies": {
+        "doctor": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_diagnostic",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "p_8"
+      ],
+      "outflows": [
+        "p_12"
+      ],
+      "bpmn_ref": "Activity_0z5ahqa",
+      "flow_ref": null,
+      "name": "Diagnostic",
+      "duration": 4,
+      "cost": null,
+      "resource_competencies": {
+        "doctor": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_event_0ccz54h",
+      "kind": "timer",
+      "role": "timer",
+      "inflows": [
+        "p_9"
+      ],
+      "outflows": [
+        "p_13"
+      ],
+      "bpmn_ref": "Event_0ccz54h",
+      "flow_ref": null,
+      "name": null,
+      "duration": 10,
+      "cost": 0,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_6",
+      "kind": "silent",
+      "role": "and",
+      "inflows": [
+        "p_10",
+        "p_18"
+      ],
+      "outflows": [
+        "p_14"
+      ],
+      "bpmn_ref": "Gateway_0lykp0e",
+      "flow_ref": null,
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_7",
+      "kind": "silent",
+      "role": "and",
+      "inflows": [
+        "p_11",
+        "p_12"
+      ],
+      "outflows": [
+        "p_15"
+      ],
+      "bpmn_ref": "Gateway_03dikvk",
+      "flow_ref": null,
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_8",
+      "kind": "silent",
+      "role": "implicit_merge",
+      "inflows": [
+        "p_13"
+      ],
+      "outflows": [
+        "p_6"
+      ],
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": "Flow_1bw9a3e",
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_prepare",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "p_14"
+      ],
+      "outflows": [
+        "snk"
+      ],
+      "bpmn_ref": "Activity_0bzor5v",
+      "flow_ref": null,
+      "name": "Prepare",
+      "duration": 2,
+      "cost": null,
+      "resource_competencies": {
+        "nurse": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "t_decide",
+      "kind": "task",
+      "role": "task",
+      "inflows": [
+        "p_15"
+      ],
+      "outflows": [
+        "p_16"
+      ],
+      "bpmn_ref": "Activity_1xm757k",
+      "flow_ref": null,
+      "name": "Decide",
+      "duration": 3,
+      "cost": null,
+      "resource_competencies": {
+        "senior_doctor": 1
+      },
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": false
+    },
+    {
+      "id": "tau_9",
+      "kind": "silent",
+      "role": "xor_split",
+      "inflows": [
+        "p_16"
+      ],
+      "outflows": [
+        "p_17"
+      ],
+      "bpmn_ref": "Gateway_1pdw2re",
+      "flow_ref": "Flow_14bhn3i",
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": true
+    },
+    {
+      "id": "tau_10",
+      "kind": "silent",
+      "role": "xor_split",
+      "inflows": [
+        "p_16"
+      ],
+      "outflows": [
+        "p_18"
+      ],
+      "bpmn_ref": "Gateway_1pdw2re",
+      "flow_ref": "Flow_1ylfjca",
+      "name": null,
+      "duration": null,
+      "cost": null,
+      "resource_competencies": {},
+      "guard": null,
+      "guard_raw": null,
+      "is_default_branch": true
+    }
+  ],
+  "parameters": {
+    "color": {
+      "name": "color",
+      "known_mode": "onlyRange",
+      "value": null,
+      "range": [
+        "RED",
+        "YELLOW",
+        "GREEN",
+        "WHITE"
+      ],
+      "data_object_refs": [
+        "DataObjectReference_1xo7ojn"
+      ],
+      "writers": [
+        "Activity_0knh9oe"
+      ],
+      "readers": []
+    }
+  },
+  "workers": [
+    {
+      "id": "worker_1790344152945_150",
+      "name": "Doctor_1",
+      "competencies": [
+        "doctor",
+        "specialist"
+      ],
+      "cost_per_minute": 41,
+      "cost_unconditional": 10,
+      "max_working_session_duration": 180,
+      "break_duration": 15
+    },
+    {
+      "id": "worker_1790344282622_164",
+      "name": "Doctor_2",
+      "competencies": [
+        "senior_doctor",
+        "doctor"
+      ],
+      "cost_per_minute": 55,
+      "cost_unconditional": 10,
+      "max_working_session_duration": 180,
+      "break_duration": 15
+    },
+    {
+      "id": "worker_1790344366913_253",
+      "name": "Nurse_1",
+      "competencies": [
+        "nurse"
+      ],
+      "cost_per_minute": 35,
+      "cost_unconditional": 10,
+      "max_working_session_duration": 180,
+      "break_duration": 10
+    },
+    {
+      "id": "worker_1790344405581_965",
+      "name": "Nurse_2",
+      "competencies": [
+        "nurse",
+        "senior_nurse",
+        "administrator"
+      ],
+      "cost_per_minute": 38,
+      "cost_unconditional": 10,
+      "max_working_session_duration": 180,
+      "break_duration": 12
+    },
+    {
+      "id": "worker_1790345260780_334",
+      "name": "Nurse_3",
+      "competencies": [
+        "nurse",
+        "student"
+      ],
+      "cost_per_minute": 1,
+      "cost_unconditional": 10,
+      "max_working_session_duration": 1,
+      "break_duration": 1
+    }
+  ],
+  "flow_to_place": {
+    "Flow_0vehqz7": "src",
+    "Flow_0s72nrd": "p_1",
+    "Flow_07vallq": "p_2",
+    "Flow_04kxacq": "p_4",
+    "Flow_1bw9a3e": "p_13",
+    "Flow_19xlfkb": "p_9",
+    "Flow_0616985": "p_10",
+    "Flow_18t53tg": "p_14",
+    "Flow_0tx60uh": "snk",
+    "Flow_1sycxps": "p_7",
+    "Flow_0sn6i6m": "p_11",
+    "Flow_0oa86in": "p_8",
+    "Flow_0ie40xn": "p_12",
+    "Flow_01uur06": "p_15",
+    "Flow_0x9hwo3": "p_16",
+    "Flow_0rft04p": "snk",
+    "Flow_1ybrmov": "p_3",
+    "Flow_14bhn3i": "p_17",
+    "Flow_1ylfjca": "p_18",
+    "Flow_14yqflw": "p_5"
+  },
+  "element_to_transitions": {
+    "Activity_0knh9oe": [
+      "t_triage"
+    ],
+    "Activity_0hy5iy2": [
+      "t_register"
+    ],
+    "Gateway_12s8w6w": [
+      "tau_1",
+      "tau_2"
+    ],
+    "Gateway_18x0sfk": [
+      "tau_3"
+    ],
+    "Activity_1ve3t5v": [
+      "tau_4",
+      "t_check",
+      "tau_8"
+    ],
+    "Gateway_001or7j": [
+      "tau_5"
+    ],
+    "Activity_1shu6i7": [
+      "t_visit"
+    ],
+    "Activity_0z5ahqa": [
+      "t_diagnostic"
+    ],
+    "Event_0ccz54h": [
+      "t_event_0ccz54h"
+    ],
+    "Gateway_0lykp0e": [
+      "tau_6"
+    ],
+    "Gateway_03dikvk": [
+      "tau_7"
+    ],
+    "Activity_0bzor5v": [
+      "t_prepare"
+    ],
+    "Activity_1xm757k": [
+      "t_decide"
+    ],
+    "Gateway_1pdw2re": [
+      "tau_9",
+      "tau_10"
+    ]
+  },
+  "warnings": [
+    "Task Activity_0knh9oe ('Triage') has no cost.",
+    "Task Activity_0hy5iy2 ('Register') has no cost.",
+    "Task Activity_1ve3t5v ('Check') has no cost.",
+    "Task Activity_0bzor5v ('Prepare') has no cost.",
+    "Task Activity_1shu6i7 ('Visit') has no cost.",
+    "Task Activity_0z5ahqa ('Diagnostic') has no cost.",
+    "Task Activity_1xm757k ('Decide') has no cost.",
+    "XOR Gateway_12s8w6w: expected exactly one branch without condition (default), found 0.",
+    "XOR Gateway_1pdw2re: expected exactly one branch without condition (default), found 2."
+  ]
+}

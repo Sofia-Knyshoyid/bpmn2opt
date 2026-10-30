@@ -106,10 +106,6 @@
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
-      <bpmndi:BPMNShape id="Activity_0knh9oe_di" bpmnElement="Activity_0knh9oe">
-        <dc:Bounds x="260" y="120" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
         <dc:Bounds x="152" y="142" width="36" height="36" />
       </bpmndi:BPMNShape>
@@ -118,6 +114,10 @@
         <bpmndi:BPMNLabel>
           <dc:Bounds x="297" y="302" width="27" height="14" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0knh9oe_di" bpmnElement="Activity_0knh9oe">
+        <dc:Bounds x="260" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0hy5iy2_di" bpmnElement="Activity_0hy5iy2">
         <dc:Bounds x="430" y="120" width="100" height="80" />
@@ -129,8 +129,14 @@
           <dc:Bounds x="630" y="133" width="59" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1nazig3_di" bpmnElement="Event_1nazig3">
+        <dc:Bounds x="1562" y="252" width="36" height="36" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_18x0sfk_di" bpmnElement="Gateway_18x0sfk">
         <dc:Bounds x="585" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_001or7j_di" bpmnElement="Gateway_001or7j">
+        <dc:Bounds x="645" y="375" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1ve3t5v_di" bpmnElement="Activity_1ve3t5v">
         <dc:Bounds x="790" y="230" width="100" height="80" />
@@ -139,8 +145,12 @@
       <bpmndi:BPMNShape id="Event_0ccz54h_di" bpmnElement="Event_0ccz54h">
         <dc:Bounds x="952" y="182" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_001or7j_di" bpmnElement="Gateway_001or7j">
-        <dc:Bounds x="645" y="375" width="50" height="50" />
+      <bpmndi:BPMNShape id="Gateway_0lykp0e_di" bpmnElement="Gateway_0lykp0e">
+        <dc:Bounds x="1305" y="245" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0bzor5v_di" bpmnElement="Activity_0bzor5v">
+        <dc:Bounds x="1410" y="230" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1shu6i7_di" bpmnElement="Activity_1shu6i7">
         <dc:Bounds x="770" y="360" width="100" height="80" />
@@ -160,23 +170,13 @@
       <bpmndi:BPMNShape id="Gateway_1pdw2re_di" bpmnElement="Gateway_1pdw2re" isMarkerVisible="true">
         <dc:Bounds x="1235" y="375" width="50" height="50" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1nazig3_di" bpmnElement="Event_1nazig3">
-        <dc:Bounds x="1562" y="252" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0bzor5v_di" bpmnElement="Activity_0bzor5v">
-        <dc:Bounds x="1410" y="230" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0lykp0e_di" bpmnElement="Gateway_0lykp0e">
-        <dc:Bounds x="1305" y="245" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_0vehqz7_di" bpmnElement="Flow_0vehqz7">
-        <di:waypoint x="188" y="160" />
-        <di:waypoint x="260" y="160" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_14se6lt_di" bpmnElement="DataOutputAssociation_14se6lt">
         <di:waypoint x="309" y="200" />
         <di:waypoint x="308" y="245" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vehqz7_di" bpmnElement="Flow_0vehqz7">
+        <di:waypoint x="188" y="160" />
+        <di:waypoint x="260" y="160" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0s72nrd_di" bpmnElement="Flow_0s72nrd">
         <di:waypoint x="360" y="160" />
