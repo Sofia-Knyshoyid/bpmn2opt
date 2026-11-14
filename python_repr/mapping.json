@@ -1,0 +1,371 @@
+{
+  "process_id": "Process_1",
+  "max_steps": 52,
+  "horizon": 1300,
+  "places": {
+    "src": "source place (start event StartEvent_1)",
+    "p_1": "flow Flow_0s72nrd (Activity_0knh9oe -> Activity_0hy5iy2)",
+    "p_2": "flow Flow_07vallq (Activity_0hy5iy2 -> Gateway_12s8w6w)",
+    "p_3": "flow Flow_1ybrmov (Gateway_12s8w6w -> Gateway_18x0sfk)",
+    "p_4": "flow Flow_04kxacq (Gateway_18x0sfk -> Activity_1ve3t5v)",
+    "p_5": "flow Flow_14yqflw (Gateway_18x0sfk -> Gateway_001or7j)",
+    "p_6": "input of Activity_1ve3t5v (implicit XOR merge)",
+    "p_7": "flow Flow_1sycxps (Gateway_001or7j -> Activity_1shu6i7)",
+    "p_8": "flow Flow_0oa86in (Gateway_001or7j -> Activity_0z5ahqa)",
+    "p_9": "flow Flow_19xlfkb (Activity_1ve3t5v -> Event_0ccz54h)",
+    "p_10": "flow Flow_0616985 (Activity_1ve3t5v -> Gateway_0lykp0e)",
+    "p_11": "flow Flow_0sn6i6m (Activity_1shu6i7 -> Gateway_03dikvk)",
+    "p_12": "flow Flow_0ie40xn (Activity_0z5ahqa -> Gateway_03dikvk)",
+    "p_13": "flow Flow_1bw9a3e (Event_0ccz54h -> Activity_1ve3t5v)",
+    "p_14": "flow Flow_18t53tg (Gateway_0lykp0e -> Activity_0bzor5v)",
+    "p_15": "flow Flow_01uur06 (Gateway_03dikvk -> Activity_1xm757k)",
+    "p_16": "flow Flow_0x9hwo3 (Activity_1xm757k -> Gateway_1pdw2re)",
+    "p_17": "flow Flow_14bhn3i (Gateway_1pdw2re -> Gateway_001or7j)",
+    "p_18": "flow Flow_1ylfjca (Gateway_1pdw2re -> Gateway_0lykp0e)",
+    "snk": "sink place (end event(s))",
+    "run_triage": "run place of an activity",
+    "run_register": "run place of an activity",
+    "run_check": "run place of an activity",
+    "run_visit": "run place of an activity",
+    "run_diagnostic": "run place of an activity",
+    "run_event_0ccz54h": "run place of an activity",
+    "run_prepare": "run place of an activity",
+    "run_decide": "run place of an activity"
+  },
+  "transitions": {
+    "start_triage": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_triage",
+      "bpmn_ref": "Activity_0knh9oe",
+      "flow_ref": null,
+      "name": "Triage"
+    },
+    "end_triage": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_triage",
+      "bpmn_ref": "Activity_0knh9oe",
+      "flow_ref": null,
+      "name": "Triage"
+    },
+    "start_register": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_register",
+      "bpmn_ref": "Activity_0hy5iy2",
+      "flow_ref": null,
+      "name": "Register"
+    },
+    "end_register": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_register",
+      "bpmn_ref": "Activity_0hy5iy2",
+      "flow_ref": null,
+      "name": "Register"
+    },
+    "tau_1": {
+      "phase": "silent",
+      "role": "xor_split",
+      "petri_transition": "tau_1",
+      "bpmn_ref": "Gateway_12s8w6w",
+      "flow_ref": "Flow_0rft04p",
+      "name": "color=WHITE"
+    },
+    "tau_2": {
+      "phase": "silent",
+      "role": "xor_split",
+      "petri_transition": "tau_2",
+      "bpmn_ref": "Gateway_12s8w6w",
+      "flow_ref": "Flow_1ybrmov",
+      "name": "color!=WHITE"
+    },
+    "tau_3": {
+      "phase": "silent",
+      "role": "and",
+      "petri_transition": "tau_3",
+      "bpmn_ref": "Gateway_18x0sfk",
+      "flow_ref": null,
+      "name": null
+    },
+    "tau_4": {
+      "phase": "silent",
+      "role": "implicit_merge",
+      "petri_transition": "tau_4",
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": "Flow_04kxacq",
+      "name": null
+    },
+    "tau_5": {
+      "phase": "silent",
+      "role": "and",
+      "petri_transition": "tau_5",
+      "bpmn_ref": "Gateway_001or7j",
+      "flow_ref": null,
+      "name": null
+    },
+    "start_check": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_check",
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": null,
+      "name": "Check"
+    },
+    "end_check": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_check",
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": null,
+      "name": "Check"
+    },
+    "start_visit": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_visit",
+      "bpmn_ref": "Activity_1shu6i7",
+      "flow_ref": null,
+      "name": "Visit"
+    },
+    "end_visit": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_visit",
+      "bpmn_ref": "Activity_1shu6i7",
+      "flow_ref": null,
+      "name": "Visit"
+    },
+    "start_diagnostic": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_diagnostic",
+      "bpmn_ref": "Activity_0z5ahqa",
+      "flow_ref": null,
+      "name": "Diagnostic"
+    },
+    "end_diagnostic": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_diagnostic",
+      "bpmn_ref": "Activity_0z5ahqa",
+      "flow_ref": null,
+      "name": "Diagnostic"
+    },
+    "start_event_0ccz54h": {
+      "phase": "start",
+      "role": "timer",
+      "petri_transition": "t_event_0ccz54h",
+      "bpmn_ref": "Event_0ccz54h",
+      "flow_ref": null,
+      "name": null
+    },
+    "end_event_0ccz54h": {
+      "phase": "end",
+      "role": "timer",
+      "petri_transition": "t_event_0ccz54h",
+      "bpmn_ref": "Event_0ccz54h",
+      "flow_ref": null,
+      "name": null
+    },
+    "tau_6": {
+      "phase": "silent",
+      "role": "and",
+      "petri_transition": "tau_6",
+      "bpmn_ref": "Gateway_0lykp0e",
+      "flow_ref": null,
+      "name": null
+    },
+    "tau_7": {
+      "phase": "silent",
+      "role": "and",
+      "petri_transition": "tau_7",
+      "bpmn_ref": "Gateway_03dikvk",
+      "flow_ref": null,
+      "name": null
+    },
+    "tau_8": {
+      "phase": "silent",
+      "role": "implicit_merge",
+      "petri_transition": "tau_8",
+      "bpmn_ref": "Activity_1ve3t5v",
+      "flow_ref": "Flow_1bw9a3e",
+      "name": null
+    },
+    "start_prepare": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_prepare",
+      "bpmn_ref": "Activity_0bzor5v",
+      "flow_ref": null,
+      "name": "Prepare"
+    },
+    "end_prepare": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_prepare",
+      "bpmn_ref": "Activity_0bzor5v",
+      "flow_ref": null,
+      "name": "Prepare"
+    },
+    "start_decide": {
+      "phase": "start",
+      "role": "task",
+      "petri_transition": "t_decide",
+      "bpmn_ref": "Activity_1xm757k",
+      "flow_ref": null,
+      "name": "Decide"
+    },
+    "end_decide": {
+      "phase": "end",
+      "role": "task",
+      "petri_transition": "t_decide",
+      "bpmn_ref": "Activity_1xm757k",
+      "flow_ref": null,
+      "name": "Decide"
+    },
+    "tau_9": {
+      "phase": "silent",
+      "role": "xor_split",
+      "petri_transition": "tau_9",
+      "bpmn_ref": "Gateway_1pdw2re",
+      "flow_ref": "Flow_14bhn3i",
+      "name": null
+    },
+    "tau_10": {
+      "phase": "silent",
+      "role": "xor_split",
+      "petri_transition": "tau_10",
+      "bpmn_ref": "Gateway_1pdw2re",
+      "flow_ref": "Flow_1ylfjca",
+      "name": null
+    }
+  },
+  "activities": {
+    "act_triage": {
+      "petri_transition": "t_triage",
+      "name": "Triage",
+      "duration": 1,
+      "cost": 0,
+      "competencies": {
+        "nurse": 1
+      }
+    },
+    "act_register": {
+      "petri_transition": "t_register",
+      "name": "Register",
+      "duration": 2,
+      "cost": 0,
+      "competencies": {
+        "administrator": 1
+      }
+    },
+    "act_check": {
+      "petri_transition": "t_check",
+      "name": "Check",
+      "duration": 2,
+      "cost": 0,
+      "competencies": {
+        "nurse": 1
+      }
+    },
+    "act_visit": {
+      "petri_transition": "t_visit",
+      "name": "Visit",
+      "duration": 1,
+      "cost": 0,
+      "competencies": {
+        "doctor": 1
+      }
+    },
+    "act_diagnostic": {
+      "petri_transition": "t_diagnostic",
+      "name": "Diagnostic",
+      "duration": 4,
+      "cost": 0,
+      "competencies": {
+        "doctor": 1
+      }
+    },
+    "act_event_0ccz54h": {
+      "petri_transition": "t_event_0ccz54h",
+      "name": null,
+      "duration": 10,
+      "cost": 0,
+      "competencies": {}
+    },
+    "act_prepare": {
+      "petri_transition": "t_prepare",
+      "name": "Prepare",
+      "duration": 2,
+      "cost": 0,
+      "competencies": {
+        "nurse": 1
+      }
+    },
+    "act_decide": {
+      "petri_transition": "t_decide",
+      "name": "Decide",
+      "duration": 3,
+      "cost": 0,
+      "competencies": {
+        "senior_doctor": 1
+      }
+    }
+  },
+  "parameters": {
+    "color": {
+      "ident": "color",
+      "numeric": false,
+      "values": {
+        "RED": "v_color_red",
+        "YELLOW": "v_color_yellow",
+        "GREEN": "v_color_green",
+        "WHITE": "v_color_white"
+      }
+    }
+  },
+  "workers": {
+    "w_doctor_1": {
+      "id": "worker_1790344152945_150",
+      "name": "Doctor_1",
+      "competencies": [
+        "doctor",
+        "specialist"
+      ]
+    },
+    "w_doctor_2": {
+      "id": "worker_1790344282622_164",
+      "name": "Doctor_2",
+      "competencies": [
+        "senior_doctor",
+        "doctor"
+      ]
+    },
+    "w_nurse_1": {
+      "id": "worker_1790344366913_253",
+      "name": "Nurse_1",
+      "competencies": [
+        "nurse"
+      ]
+    },
+    "w_nurse_2": {
+      "id": "worker_1790344405581_965",
+      "name": "Nurse_2",
+      "competencies": [
+        "nurse",
+        "senior_nurse",
+        "administrator"
+      ]
+    },
+    "w_nurse_3": {
+      "id": "worker_1790345260780_334",
+      "name": "Nurse_3",
+      "competencies": [
+        "nurse",
+        "student"
+      ]
+    }
+  }
+}
