@@ -22,6 +22,7 @@ from .names import Namer
 from .options import GenerationError, MznOptions
 from .refine import RefinedNet, refine
 from .resources import ResourceBlock, build_resources
+from .repeat import build_repeats
 
 
 
@@ -171,6 +172,7 @@ def _time(refined: RefinedNet) -> List[str]:
         "constraint forall(s in 1..max_steps - 1)(now[s] <= now[s + 1]);",
         "constraint forall(s in 2..max_steps)(fired[s] = tau_nop -> now[s] = now[s - 1]);",
         "var 0..horizon: makespan = now[max_steps];",
+        "constraint now[1] = 0;   % the process starts at time 0",
         "",
 
         "% duration of the activity started in the step (0 for other steps)",
@@ -201,6 +203,30 @@ def _time(refined: RefinedNet) -> List[str]:
         "",
 
         "var int: task_cost = sum(s in Step)(step_cost[fired[s]]);",
+        "",
+    ]
+
+
+def _eager_silent(refined: RefinedNet) -> List[str]:
+    silent = [t.id for t in refined.transitions if t.phase == "silent"]
+    if not silent:
+        return []
+    return [
+        "%%%",
+        "% Silent transitions (gateways, merges) take no time and do not wait:",
+        "% they fire at the moment the last of their input tokens has arrived",
+        "%%%",
+        "",
+        "array[Time, Place] of var 0..horizon: arrived;   % time of the last token put into the place",
+        "constraint forall(p in Place)(arrived[1, p] = 0);",
+        "constraint forall(s in Step, p in Place)(",
+        "  if markings[s + 1, p] > markings[s, p] then arrived[s + 1, p] = now[s]",
+        "  else arrived[s + 1, p] = arrived[s, p] endif",
+        ");",
+        f"set of Transition: Silent = {_set(silent)};",
+        "constraint forall(t in Silent, s in Step)(",
+        "  fired[s] = t -> now[s] <= max(p in inflows[t])(arrived[s, p])",
+        ");",
         "",
     ]
 
@@ -278,6 +304,7 @@ def generate(result: PetriModel, options: MznOptions | None = None) -> MznModel:
 
     res = build_resources(result, refined, namer, opts, warnings, max_break)
     data = build_data(result, refined, namer, warnings, opts)
+    rep = build_repeats(refined, warnings)
 
     L: List[str] = [
         f"% MiniZinc model generated from process {result.process_id!r}",
@@ -295,6 +322,8 @@ def generate(result: PetriModel, options: MznOptions | None = None) -> MznModel:
     L += _network(refined)
     L += _semantics(refined, opts)
     L += _time(refined)
+    L += _eager_silent(refined)
+    L += rep.lines
     L += data.lines
     if res:
         L += res.lines
@@ -326,6 +355,7 @@ def generate(result: PetriModel, options: MznOptions | None = None) -> MznModel:
         },
         "parameters": data.mapping,
         "workers": res.mapping if res else {},
+        "repeating_tasks": rep.mapping,
     }
 
     return MznModel("\n".join(L) + "\n", warnings, mapping, max_steps, horizon)

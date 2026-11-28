@@ -63,6 +63,8 @@ class Transition:
     resource_competencies: Dict[str, int] = field(default_factory=dict)
     guard: Optional[FlowConditions] = None
     is_default_branch: bool = False
+    repeat_after: Optional[int] = None
+    repeat_window: Optional[int] = None
 
 
     # right after construction, it is ensured that

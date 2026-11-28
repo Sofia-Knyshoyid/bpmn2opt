@@ -24,6 +24,21 @@
           "name": "resourceCompetencies",
           "isAttr": true,
           "type": "String"
+        },
+        {
+          "name": "repeats",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "repeatAfter",
+          "isAttr": true,
+          "type": "String"
+        },
+        {
+          "name": "timeWindow",
+          "isAttr": true,
+          "type": "String"
         }
       ]
     },

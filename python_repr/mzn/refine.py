@@ -31,6 +31,8 @@ class Activity:
     run_place: str = ""
     start_id: str = ""
     end_id: str = ""
+    repeat_after: Optional[int] = None
+    repeat_window: int = 0
 
 
 @dataclass
@@ -102,6 +104,8 @@ def refine(net: PetriNet, warnings: List[str]) -> RefinedNet:
             run_place=f"run_{base}",
             start_id=f"start_{base}",
             end_id=f"end_{base}",
+            repeat_after=t.repeat_after if is_task else None,
+            repeat_window=(t.repeat_window or 0) if is_task else 0,
         )
         for name in (act.ident, act.run_place, act.start_id, act.end_id):
             if name in used:

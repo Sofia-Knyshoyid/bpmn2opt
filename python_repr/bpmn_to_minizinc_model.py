@@ -19,7 +19,7 @@ Usage:
 
         --max-steps 40            # maximal number of firings, by default automatic
         --horizon 500             # maximal time, by default automatic
-        
+
         --safe                    # at most 1 token per place
         --allow-leftover-tokens   # in the final marking snk=1, but other tokens can still be elsewhere
         --keep-unused-params      # keep params that no guard reads

@@ -253,6 +253,9 @@ def _parse_task(el: ET.Element) -> Task:
         cost=_to_int(_sor_attr(el, "cost")),
         # resource competencies are stored as a string in the sor:resourceCompetencies attribute
         resource_competencies=_parse_resource_competencies(_sor_attr(el, "resourceCompetencies")),
+        repeats=str(_sor_attr(el, "repeats")).lower() in ("true", "1"),
+        repeat_after=_to_int(_sor_attr(el, "repeatAfter")),
+        time_window=_to_int(_sor_attr(el, "timeWindow")),
         incoming=_flow_refs(el, "incoming"),
         outgoing=_flow_refs(el, "outgoing"),
     )

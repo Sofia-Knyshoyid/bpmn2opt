@@ -71,7 +71,7 @@ AtomicCondition = Union[RelationalCondition, SetCondition]
 
 @dataclass
 class ConditionGroup:
-    """Group of atomic conditions combined with AND or OR."""
+    """Group of atomic conditions combined with AND or OR"""
 
     op: str = "AND"  # and / or
     conditions: List[AtomicCondition] = field(default_factory=list)
@@ -90,7 +90,7 @@ ConditionItem = Union[RelationalCondition, SetCondition, ConditionGroup]
 
 @dataclass
 class FlowConditions:
-    """Top-level conditions object stored on a SequenceFlow (sor:sorConditions)."""
+    """Top-level conditions object stored on a SequenceFlow (sor:sorConditions)"""
 
     main_op: str = "OR"  # or / and
     items: List[ConditionItem] = field(default_factory=list)
@@ -100,3 +100,4 @@ class FlowConditions:
 
     def __repr__(self) -> str:
         return f"FlowConditions(mainOp={self.main_op!r}, items={self.items!r})"
+

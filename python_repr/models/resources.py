@@ -69,3 +69,4 @@ class Resources:
 
     def __repr__(self) -> str:
         return f"Resources(workers={self.workers!r})"
+

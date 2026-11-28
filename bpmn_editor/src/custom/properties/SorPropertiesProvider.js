@@ -6,6 +6,7 @@ import { CostField } from './parts/CostProps';
 import { ConditionsField } from './parts/ConditionsProps';
 import { TimerValueField } from './parts/TimerValueProps';
 import { DataObjectField } from './parts/DataObjectProps';
+import { RepeatField } from './parts/RepeatProps';
 
 function isTimerIntermediate(element) {
   if (!is(element, 'bpmn:IntermediateCatchEvent')) {
@@ -55,6 +56,14 @@ export default function SorPropertiesProvider(propertiesPanel, translate) {
               component: CostField,
               isEdited: function () {
                 return !!element.businessObject.cost;
+              }
+            },
+            {
+              id: 'repeat',
+              element: element,
+              component: RepeatField,
+              isEdited: function () {
+                return element.businessObject.repeats === 'true';
               }
             }
           ]

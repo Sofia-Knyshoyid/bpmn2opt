@@ -68,6 +68,19 @@ class Task(BaseElement):
     data_input_associations: List[str] = field(default_factory=list)
     data_output_associations: List[str] = field(default_factory=list)
 
+    # repeating task
+    repeats: bool = False
+    repeat_after: Optional[int] = None   # time units, >= 1
+    time_window: Optional[int] = None    # percent of repeat_after, 1..100
+
+    @property
+    def numerical_time_window(self) -> int:
+        """time_window percent of repeat_after in time units (rounded down)"""
+        if not self.repeats or not self.repeat_after or not self.time_window:
+            return 0
+        return (self.repeat_after * self.time_window) // 100
+
+
     def required_competencies(self) -> Dict[str, int]:
         """Only competencies with count > 0"""
         return {k: v for k, v in self.resource_competencies.items() if v > 0}
@@ -128,3 +141,4 @@ class DataAssociation(BaseElement):
     
     # parent element id (task that owns this association)
     parent_id: Optional[str] = None
+

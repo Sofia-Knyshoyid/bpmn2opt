@@ -320,6 +320,8 @@ class _Builder:
                 duration=el.duration,
                 cost=el.cost,
                 resource_competencies=el.required_competencies(),
+                repeat_after=el.repeat_after if el.repeats else None,
+                repeat_window=el.numerical_time_window if el.repeats else None,
             )
 
         else:
