@@ -62,12 +62,12 @@ def _reaches(consumers: Dict[str, list], places: List[str], target: str) -> bool
 def _find_exits(consumers: Dict[str, list], outs: List[str], start_id: str) -> List[str]:
     """
     Exit transitions of a repeating task: where the process really moves on.
-    Starting from the transitions that consume the outputs of the task, we skip
-    - transitions leading back to the task (they are the repetition itself),
-    - pass-through silent transitions (one input place: XOR branch, merge),
-      going on to their successors,
-    and stop at a task/timer start, a join (several input places) or a silent
-    transition that leads straight to the end of the process.
+    Starting from the transitions that consume the outputs of the task:
+    - pass-through silent transitions (one input place: XOR branch, merge) are
+      walked through to their successors (they only choose a branch, don't synchronise),
+    - the start of the task itself is the repetition and is skipped,
+    - everything else is a stop: a join, the start of another task/timer, or a silent
+      transition leading to the end. It is an exit if the task cannot be reached from it again.
     """
     exits: List[str] = []
     seen = set()
@@ -77,13 +77,15 @@ def _find_exits(consumers: Dict[str, list], outs: List[str], start_id: str) -> L
         if t.id in seen:
             continue
         seen.add(t.id)
-        if t.id == start_id or _reaches(consumers, list(t.outflows), start_id):
+        if t.id == start_id:
             continue
         if t.phase == "silent" and len(t.inflows) == 1:
             nxt = [c for q in t.outflows for c in consumers.get(q, [])]
             if nxt:
                 queue.extend(nxt)
                 continue
+        if _reaches(consumers, list(t.outflows), start_id):
+            continue          # leads back to the task, a repetition
         exits.append(t.id)
     return exits
 
